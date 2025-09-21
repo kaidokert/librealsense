@@ -143,7 +143,9 @@ int write_fw_to_mipi_device( const rs2::device & dev, const std::vector< uint8_t
 {
     // Write firmware to appropriate file descriptor
     std::cout << std::endl << "Update can take up to 2 minutes" << std::endl;
-    std::ofstream fw_path_in_device( dev.get_info( RS2_CAMERA_INFO_DFU_DEVICE_PATH ), std::ios::binary );
+    auto info = dev.get_info( RS2_CAMERA_INFO_DFU_DEVICE_PATH );
+    std::cout << "DFU device path: " << info << std::endl;
+    std::ofstream fw_path_in_device( info, std::ios::binary );
     auto file_deleter = std::unique_ptr< std::ofstream, void ( * )( std::ofstream * ) >( &fw_path_in_device,
                                                                                          []( std::ofstream * file )
                                                                                          {

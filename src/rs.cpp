@@ -1005,9 +1005,12 @@ const char* rs2_get_device_info(const rs2_device* dev, rs2_camera_info info, rs2
 {
     VALIDATE_NOT_NULL(dev);
     VALIDATE_ENUM(info);
+    LOG_INFO( "rs2_get_device_info: " << rs2_camera_info_to_string( info ) );
     if (dev->device->supports_info(info))
     {
-        return dev->device->get_info(info).c_str();
+        auto return_value = dev->device->get_info(info).c_str();
+        LOG_INFO( "rs2_get_device_info: " << return_value );
+        return return_value;
     }
     throw librealsense::invalid_value_exception( rsutils::string::from() << "info " << rs2_camera_info_to_string( info )
                                                                          << " not supported by the device!" );

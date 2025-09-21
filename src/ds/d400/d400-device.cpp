@@ -647,14 +647,18 @@ namespace librealsense
             advanced_mode = is_camera_in_advanced_mode();
             auto _usb_mode = usb3_type;
             usb_type_str = usb_spec_names.at(_usb_mode);
-            usb_modality = (_fw_version >= firmware_version("5.9.8.0"));
+            usb_modality = (_fw_version >= firmware_version("5.8.10.0"));
+            LOG_INFO("usb_modality check: fw_version=" << _fw_version << ", usb_modality=" << usb_modality);
             if (usb_modality)
             {
                 _usb_mode = raw_depth_sensor->get_usb_specification();
                 if (usb_spec_names.count(_usb_mode) && (usb_undefined != _usb_mode))
                     usb_type_str = usb_spec_names.at(_usb_mode);
                 else  // Backend fails to provide USB descriptor  - occurs with RS3 build. Requires further work
+                {
+                    LOG_INFO("Backend failed to provide USB descriptor, setting usb_modality=false");
                     usb_modality = false;
+                }
             }
 
             if (!mipi_sensor)
@@ -992,15 +996,20 @@ namespace librealsense
         register_info(RS2_CAMERA_INFO_PRODUCT_LINE, "D400");
         register_info(RS2_CAMERA_INFO_RECOMMENDED_FIRMWARE_VERSION, _recommended_fw_version);
         register_info(RS2_CAMERA_INFO_CAMERA_LOCKED, _is_locked ? "YES" : "NO");
+        LOG_INFO( "register_info: RS2_CAMERA_INFO_DFU_DEVICE_PATH: " << group.uvc_devices.front().dfu_device_path );
         register_info(RS2_CAMERA_INFO_DFU_DEVICE_PATH, group.uvc_devices.front().dfu_device_path);
 
         if (usb_modality)
         {
+            LOG_INFO("Setting connection type to USB, usb_type_str=" << usb_type_str);
             register_info(RS2_CAMERA_INFO_CONNECTION_TYPE, "USB");
             register_info(RS2_CAMERA_INFO_USB_TYPE_DESCRIPTOR, usb_type_str);
         }
         else
+        {
+            LOG_INFO("Setting connection type to GMSL");
             register_info(RS2_CAMERA_INFO_CONNECTION_TYPE, "GMSL");
+        }
 
         std::string curr_version= _fw_version;
 
